@@ -4,28 +4,38 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="theme-color" content="#160d20" />
+
     <link rel="manifest" href="manifest.json" />
     <link rel="stylesheet" href="css/gym-v2.css" />
+
     <title>Gym Tracker</title>
   </head>
+
   <body>
     <div class="loading" aria-hidden="true">
       <img src="icons/icon-512.png" alt="" />
       <h1>GYM TRACKER</h1>
     </div>
+
     <header>
-      <button id="menu" aria-label="Open menu">☰</button
-      ><strong>GYM TRACKER</strong><span>🏋️</span>
+      <button id="menu" aria-label="Open menu">☰</button>
+      <strong>GYM TRACKER</strong>
+      <span>🏋️</span>
     </header>
+
     <main id="main"></main>
+
     <nav id="tabs"></nav>
+
     <dialog id="modal"></dialog>
     <dialog id="drawer"></dialog>
+
     <input id="importFile" type="file" accept=".json,application/json" hidden />
-    <script src="js/gym-data.js"></script>
-    <script src="js/gym-v2.js"></script>
+
+    <!-- The fixed JavaScript includes the exercise catalogue -->
+    <script src="js/gym-v2.js?v=21fix"></script>
   </body>
 </html>
