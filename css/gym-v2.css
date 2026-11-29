@@ -1,11 +1,11 @@
 :root {
   color-scheme: dark;
-  --bg: #0f0b15;
-  --card: #21142f;
+  --bg: #0f0f12;
+  --card: #1b1b1f;
   --accent: #a855f7;
   --light: #e9d5ff;
-  --muted: #b8a6c9;
-  --line: #59347c;
+  --muted: #a3a3a3;
+  --line: #49315f;
 }
 
 /* ===== GLOBAL ===== */
@@ -16,8 +16,8 @@
 
 body {
   margin: 0;
-  background: radial-gradient(ellipse at top, #251038, var(--bg) 45%);
-  color: #f5edff;
+  background: var(--bg);
+  color: #f3f3f3;
   font:
     16px system-ui,
     sans-serif;
@@ -28,12 +28,12 @@ header {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #160d20;
+  background: #151518;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 12px 18px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--accent);
   color: #c084fc;
   letter-spacing: 2px;
 }
@@ -46,20 +46,20 @@ main {
 
 h1 {
   font-size: 1.65rem;
-  color: #e9d5ff;
+  color: var(--accent);
   margin: 8px 0 16px;
 }
 
 h2 {
   font-size: 1.12rem;
-  color: #d8b4fe;
+  color: #c084fc;
   margin: 20px 0 10px;
 }
 
 h3 {
   font-size: 1rem;
   margin: 0 0 8px;
-  color: #e9d5ff;
+  color: #f3f3f3;
 }
 
 p {
@@ -73,10 +73,10 @@ small,
 }
 
 a {
-  color: #d8b4fe;
+  color: #c084fc;
 }
 
-/* ===== BUTTONS & INPUTS ===== */
+/* ===== BUTTONS AND INPUTS ===== */
 
 button,
 input,
@@ -86,7 +86,7 @@ textarea {
   color: inherit;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #2d1940;
+  background: #26262b;
   padding: 10px;
   min-width: 0;
 }
@@ -96,19 +96,19 @@ button {
 }
 
 button:hover {
-  border-color: #c084fc;
+  border-color: var(--accent);
 }
 
 button.primary {
   background: #9333ea;
-  border-color: #b66cff;
+  border-color: #a855f7;
   color: white;
 }
 
 button:focus-visible,
 a:focus-visible,
 select:focus-visible {
-  outline: 2px solid #e9d5ff;
+  outline: 2px solid #c084fc;
 }
 
 input,
@@ -125,7 +125,7 @@ textarea {
 input[type="checkbox"] {
   width: auto;
   margin: 0;
-  accent-color: #a855f7;
+  accent-color: var(--accent);
 }
 
 label {
@@ -143,14 +143,14 @@ select {
   padding: 12px 42px 12px 12px;
   cursor: pointer;
 
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23d8b4fe' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23c084fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   background-repeat: no-repeat;
   background-position: right 16px center;
   background-size: 18px;
 }
 
-/* ===== CARDS & LAYOUT ===== */
+/* ===== CARDS AND LAYOUT ===== */
 
 .card {
   background: var(--card);
@@ -197,8 +197,8 @@ select {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.quick button,
-.quick .card {
+.grid.quick .card,
+.quick button {
   display: block;
   text-align: center;
   padding: 14px 4px;
@@ -207,14 +207,31 @@ select {
 }
 
 .quick button:hover {
-  background: #352049;
+  background: #30243d;
+}
+
+/* ===== MUSCLE GROUP HEADINGS ===== */
+
+.muscle-heading {
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin: 30px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--accent);
+}
+
+.muscle-heading:first-of-type {
+  margin-top: 20px;
 }
 
 /* ===== EXERCISES ===== */
 
 .exercise {
   padding: 10px 0;
-  border-bottom: 1px solid #43275d;
+  border-bottom: 1px solid #39303f;
 }
 
 .exercise:last-child {
@@ -236,7 +253,7 @@ select {
 
 details summary {
   cursor: pointer;
-  color: #d8b4fe;
+  color: #c084fc;
   padding: 12px 0;
 }
 
@@ -244,8 +261,6 @@ details .history {
   padding-top: 12px;
   padding-bottom: 14px;
 }
-
-/* Space above Make Main and Add to Today */
 
 details .history > .row:last-child {
   margin-top: 12px;
@@ -259,18 +274,27 @@ details .history > .row:last-child button {
   text-align: center;
 }
 
+.alternative-preview {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  margin-top: 6px;
+  font-weight: normal;
+}
+
 /* ===== WEEKLY PROGRESS ===== */
 
 .bar {
   height: 9px;
-  background: #42245e;
+  background: #33273f;
   border-radius: 10px;
   overflow: hidden;
 }
 
 .bar span {
   display: block;
-  background: #a855f7;
+  background: var(--accent);
   height: 100%;
 }
 
@@ -283,8 +307,8 @@ nav#tabs {
   right: 0;
   display: flex;
   justify-content: center;
-  background: #190e26;
-  border-top: 1px solid #7743a5;
+  background: #151518;
+  border-top: 1px solid var(--accent);
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   z-index: 3;
 }
@@ -295,7 +319,7 @@ nav#tabs {
   background: none;
   border: 0;
   font-size: 0.72rem;
-  color: #b8a6c9;
+  color: var(--muted);
   padding: 7px 2px;
 }
 
@@ -305,16 +329,16 @@ nav#tabs {
 }
 
 #tabs button.active {
-  background: #492369;
-  color: #f3d9ff;
+  background: #38234f;
+  color: #e9d5ff;
 }
 
 /* ===== MODALS ===== */
 
 dialog {
-  background: #21142f;
-  color: #f5edff;
-  border: 1px solid #a855f7;
+  background: var(--card);
+  color: #f3f3f3;
+  border: 1px solid var(--accent);
   border-radius: 16px;
   width: min(94vw, 520px);
   max-height: 85dvh;
@@ -354,8 +378,6 @@ dialog::backdrop {
   margin: 0;
   flex: 1;
 }
-
-/* Smaller drawer close button */
 
 #drawer button[data-action="closedrawer"] {
   display: flex;
@@ -410,7 +432,7 @@ dialog::backdrop {
 }
 
 .today {
-  outline: 2px solid #a855f7;
+  outline: 2px solid var(--accent);
 }
 
 /* ===== EXERCISE HISTORY ===== */
@@ -430,7 +452,7 @@ dialog::backdrop {
   color: #d8b4fe;
 }
 
-/* ===== LOGO & LOADING SCREEN ===== */
+/* ===== LOGO AND LOADING SCREEN ===== */
 
 .logo {
   width: 48px;
@@ -443,7 +465,7 @@ dialog::backdrop {
   display: grid;
   place-content: center;
   text-align: center;
-  background: #100719;
+  background: radial-gradient(ellipse at center, #251337, #0f0f12 65%);
   z-index: 10;
   color: #c084fc;
   animation: fade 0.4s 1s forwards;

@@ -152,48 +152,278 @@ function exercise(id) {
   const l = latest(id);
   return `<div class="row exercise">${btn(`${esc(e.name)} <small>${esc(e.target)}</small><span class="stats">${l.weight !== undefined ? esc(`${l.weight} × ${l.sets}×${l.reps}`) : "No records yet"}</span>`, `exercise:${id}`)}<input type="checkbox" aria-label="Completed ${esc(e.name)}" data-check="${esc(id)}" ${checked.has(id) ? "checked" : ""}></div>`;
 }
+
+// ==========================================
+// WORKOUT MUSCLE GROUP SECTIONS
+// ==========================================
+
+function getWorkoutSections(planName) {
+  const sections = {
+    Push: [
+      ["Shoulders", [2, 3, 4]],
+      ["Triceps", [5, 6]],
+      ["Chest", [0, 1]],
+      ["Core", [7]],
+    ],
+
+    Pull: [
+      ["Back", [0, 1, 8, 2]],
+      ["Shoulders — Rear Delts", [3]],
+      ["Biceps", [4, 5, 6]],
+      ["Core", [7]],
+    ],
+
+    "Legs A": [
+      ["Glutes", [0, 6, 7, 2, 4]],
+      ["Hamstrings", [1, 3]],
+      ["Core", [5]],
+    ],
+
+    "Legs B": [
+      ["Quads", [0, 1, 2]],
+      ["Glutes", [3]],
+      ["Adductors", [4]],
+      ["Calves", [5]],
+      ["Core", [6]],
+    ],
+
+    Back: [["Back", [0, 1, 3, 2]]],
+
+    Glutes: [["Glutes", [0, 3, 4, 1, 2]]],
+
+    Hamstrings: [
+      ["Hamstrings", [0, 1]],
+      ["Deadlifts", [2, 3]],
+    ],
+  };
+
+  const groups = PLANS[planName].groups;
+
+  return (
+    sections[planName] || [[planName, groups.map((group, index) => index)]]
+  );
+}
+
+// ==========================================
+// RENDER INDIVIDUAL EXERCISE GROUP
+// ==========================================
+
+function renderTrainingGroup(group, index, preferences) {
+  if (!group) return "";
+
+  const key = `${plan}:${index}`;
+
+  const ids = group.variants || group.ids;
+
+  const selected = ids.includes(preferences[key]) ? preferences[key] : ids[0];
+
+  const alternatives = group.variants
+    ? group.ids
+    : group.ids.filter((id) => id !== selected);
+
+  const exercises = catalog();
+
+  const alternativeNames = alternatives
+    .map((id) => exercises[id]?.name)
+    .filter(Boolean)
+    .map(esc)
+    .join(" · ");
+
+  const variationDropdown = group.variants
+    ? `
+      <select data-pref="${esc(key)}">
+        ${options(
+          ids.map((id) => [id, exercises[id].name]),
+          selected,
+        )}
+      </select>
+    `
+    : "";
+
+  const personalTrainingExercises =
+    plan === "Personal Training"
+      ? group.ids
+          .filter((id) => id !== selected)
+          .map(exercise)
+          .join("")
+      : "";
+
+  const extraExercises = (extras[key] || [])
+    .filter((id) => id !== selected)
+    .map(
+      (id) => `
+      ${exercise(id)}
+      ${btn("Remove from today", `removeextra:${index}:${id}`)}
+    `,
+    )
+    .join("");
+
+  const alternativeSection =
+    alternatives.length && plan !== "Personal Training"
+      ? `
+        <details>
+          <summary>
+            ${alternatives.length}
+            alternative${alternatives.length === 1 ? "" : "s"}
+
+            <span class="alternative-preview">
+              ${alternativeNames}
+            </span>
+          </summary>
+
+          ${alternatives
+            .map(
+              (id) => `
+            <div class="history">
+              ${exercise(id)}
+
+              <div class="row">
+                ${
+                  !group.variants ? btn("Make main", `main:${index}:${id}`) : ""
+                }
+
+                ${btn("Add to today", `extra:${index}:${id}`)}
+              </div>
+            </div>
+          `,
+            )
+            .join("")}
+        </details>
+      `
+      : "";
+
+  return `
+    <section class="card">
+      <h3>${esc(group.title)}</h3>
+
+      <small>${esc(group.description)}</small>
+
+      ${variationDropdown}
+
+      ${exercise(selected)}
+
+      ${personalTrainingExercises}
+
+      ${extraExercises}
+
+      ${alternativeSection}
+    </section>
+  `;
+}
+
+// ==========================================
+// RENDER TRAINING PAGE
+// ==========================================
+
 function train() {
-  const p = PLANS[plan],
-    pr = prefs();
-  return `<h1>Training</h1><div class="grid">${btn("Workout plans", "plans", mode === "plans" ? "primary" : "")}${btn("By muscle", "muscles", mode === "muscles" ? "primary" : "")}</div><select id="planSelect">${options(
-    (mode === "plans" ? plans : muscles).map((x) => [x, x]),
-    plan,
-  )}</select><h2>${esc(plan)}</h2>${p.warmup ? `<details class="card"><summary>🔥 Warm-up</summary>${esc(p.warmup)}</details>` : ""}${p.groups
-    .map((g, i) => {
-      const key = `${plan}:${i}`,
-        ids = g.variants || g.ids,
-        selected = ids.includes(pr[key]) ? pr[key] : ids[0],
-        alt = g.variants ? g.ids : g.ids.filter((x) => x !== selected);
-      return `<section class="card"><h3>${esc(g.title)}</h3><small>${esc(g.description)}</small>${
-        g.variants
-          ? `<select data-pref="${esc(key)}">${options(
-              ids.map((id) => [id, catalog()[id].name]),
-              selected,
-            )}</select>`
-          : ""
-      }${exercise(selected)}${
-        plan === "Personal Training"
-          ? g.ids
-              .filter((x) => x !== selected)
-              .map(exercise)
-              .join("")
-          : ""
-      }${(extras[key] || [])
-        .filter((x) => x !== selected)
-        .map(
-          (id) =>
-            exercise(id) + btn("Remove from today", `removeextra:${i}:${id}`),
-        )
-        .join(
-          "",
-        )}${alt.length && plan !== "Personal Training" ? `<details><summary>Show alternatives</summary>${alt.map((id) => `<div class="history">${exercise(id)}<div class="row">${!g.variants ? btn("Make main", `main:${i}:${id}`) : ""}${btn("Add to today", `extra:${i}:${id}`)}</div></div>`).join("")}</details>` : ""}</section>`;
+  const workout = PLANS[plan];
+  const preferences = prefs();
+
+  const sections = getWorkoutSections(plan);
+  const renderedGroups = new Set();
+
+  const workoutHTML = sections
+    .map(([heading, indexes]) => {
+      const validIndexes = indexes.filter((index) => workout.groups[index]);
+
+      if (!validIndexes.length) return "";
+
+      const groupHTML = validIndexes
+        .map((index) => {
+          renderedGroups.add(index);
+
+          return renderTrainingGroup(workout.groups[index], index, preferences);
+        })
+        .join("");
+
+      return `
+        <h2 class="muscle-heading">
+          ${esc(heading)}
+        </h2>
+
+        ${groupHTML}
+      `;
     })
-    .join("")}<h2>Custom exercises</h2><div class="card">${custom()
-    .filter((x) => x.plans.includes(plan))
-    .map((x) => exercise(x.id) + btn("Manage", `customedit:${x.id}`))
-    .join("")}${legacyCustom()
-    .map((x) => exercise(x.id))
-    .join("")}${btn("+ Add custom exercise", "custom", "primary wide")}</div>`;
+    .join("");
+
+  // Prevent any future exercise groups from
+  // accidentally disappearing from the page.
+
+  const remainingGroups = workout.groups
+    .map((group, index) => {
+      if (renderedGroups.has(index)) return "";
+
+      return renderTrainingGroup(group, index, preferences);
+    })
+    .join("");
+
+  const customHTML = custom()
+    .filter((item) => item.plans.includes(plan))
+    .map(
+      (item) => `
+      ${exercise(item.id)}
+      ${btn("Manage", `customedit:${item.id}`)}
+    `,
+    )
+    .join("");
+
+  return `
+    <h1>Training</h1>
+
+    <div class="grid">
+      ${btn("Workout plans", "plans", mode === "plans" ? "primary" : "")}
+
+      ${btn("By muscle", "muscles", mode === "muscles" ? "primary" : "")}
+    </div>
+
+    <select id="planSelect">
+      ${options(
+        (mode === "plans" ? plans : muscles).map((item) => [item, item]),
+        plan,
+      )}
+    </select>
+
+    <h2>${esc(plan)}</h2>
+
+    ${
+      workout.warmup
+        ? `
+          <details class="card">
+            <summary>🔥 Warm-up</summary>
+            ${esc(workout.warmup)}
+          </details>
+        `
+        : ""
+    }
+
+    ${workoutHTML}
+
+    ${
+      remainingGroups
+        ? `
+          <h2 class="muscle-heading">
+            Additional exercises
+          </h2>
+
+          ${remainingGroups}
+        `
+        : ""
+    }
+
+    <h2 class="muscle-heading">
+      Custom exercises
+    </h2>
+
+    <div class="card">
+      ${customHTML}
+
+      ${legacyCustom()
+        .map((item) => exercise(item.id))
+        .join("")}
+
+      ${btn("+ Add custom exercise", "custom", "primary wide")}
+    </div>
+  `;
 }
 function legacyCustom() {
   const names = {
